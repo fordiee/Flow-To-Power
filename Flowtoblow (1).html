@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flow to Power | Hydroelectric Monitor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3498db;
+      --secondary: #2ecc71;
+      --dark: #2c3e50;
+      --light: #ecf0f1;
+      --soft-dark: #dfe6e9;
+      --softer-dark: #ccd4d8;
+      --light-gray-bg: #f4f6f7;
+      --light-darker-bg: #e9edef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Open Sans', sans-serif; background: #f9f9f9; color: #333; }
+    header { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 1rem; color: white; }
+    nav { display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto; }
+    .logo { font-size: 1.5rem; font-weight: bold; }
+    .nav-links { display: flex; gap: 1rem; list-style: none; }
+    .nav-links a { color: white; text-decoration: none; font-weight: 500; }
+    .hero { text-align: center; padding: 2rem; }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .hero p { font-size: 1.1rem; }
+    .section { padding: 2rem; max-width: 1000px; margin: auto; }
+    .section h2 { color: var(--dark); text-align: center; margin-bottom: 1rem; }
+    .reading { font-size: 1.2rem; text-align: center; margin: 1rem 0; }
+    .value { font-size: 2rem; color: var(--secondary); font-weight: bold; }
+    .slider-group { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
+    .slider-group label { font-weight: bold; }
+    input[type="range"] { width: 100%; }
+    .info-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .info-card { background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 0 8px rgba(0,0,0,0.05); cursor: pointer; }
+    .info-card h3 { margin-bottom: 0.5rem; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; }
+    .info-card p { font-size: 0.95rem; }
+    .info-icon { font-size: 1.3rem; color: var(--secondary); }
+    footer { background: var(--dark); color: white; text-align: center; padding: 2rem; margin-top: 2rem; font-size: 0.9rem; }
+    #demo, #how { background: var(--light-darker-bg); width: 100%; padding-left: 2rem; padding-right: 2rem; }
+    
+     .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 40%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            background: var(--primary);
+        }
+        
+    /* Collapsible problems section */
+    .problem-card { 
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.05);
+      margin-bottom: 1rem;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .problem-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .problem-content {
+      max-height: 0;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .problem-card.active .problem-content {
+      max-height: 500px;
+      opacity: 1;
+      padding-top: 1rem;
+    }
+    .problem-toggle {
+      transition: transform 0.3s ease;
+    }
+    .problem-card.active .problem-toggle {
+      transform: rotate(180deg);
+    }
+    
+    /* Carousel styles */
+    .carousel {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .carousel-container {
+      display: flex;
+      transition: transform 0.5s ease;
+    }
+    .carousel-card {
+      min-width: 100%;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+    .carousel-nav {
+      display: flex;
+      justify-content: center;
+      margin-top: 1rem;
+      gap: 0.5rem;
+    }
+    .carousel-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--softer-dark);
+      cursor: pointer;
+    }
+    .carousel-dot.active {
+      background: var(--primary);
+    }
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.7);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--dark);
+    }
+    .carousel-arrow.left {
+      left: 10px;
+    }
+    .carousel-arrow.right {
+      right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">Flow to <span style="color: var(--secondary);">Power</span></div>
+      <ul class="nav-links">
+        <li><a href="#live">Live</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#problems">Problems</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+    </nav>
+    <div class="hero" id="ftp">
+      <h1>Converting Kinetic Energy into Electricity</h1>
+      <p>Real-time monitoring & interactive learning</p>
+    </div>
+  </header>
+
+  <section class="section" id="live">
+    <h2>Live Sensor Readings</h2>
+    <div class="reading">Voltage: <span id="voltage" class="value">--</span> V</div>
+    <div class="reading">Current: <span id="current" class="value">--</span> A</div>
+    <div class="reading">Power: <span id="power" class="value">--</span> W</div>
+  </section>
+
+  <section class="section" id="demo">
+    <h2>Interactive Demo</h2>
+    <div class="slider-group">
+      <label for="kinetic-input">Kinetic Input:</label>
+      <input type="range" id="kinetic-input" min="0" max="100" value="50">
+
+      <label for="efficiency">System Efficiency:</label>
+      <input type="range" id="efficiency" min="10" max="90" value="60">
+
+      <div class="reading">Simulated Power: <span id="sim-power" class="value">--</span> W</div>
+      <div class="reading">Simulated Voltage: <span id="sim-voltage" class="value">--</span> V</div>
+      <div class="reading">Simulated Current: <span id="sim-current" class="value">--</span> A</div>
+    </div>
+  </section>
+
+  <section class="section" id="problems">
+    <h2>Problems We Address</h2>
+    <div class="problem-card">
+      <div class="problem-header">
+        <h3><i class="fas fa-money-bill-wave info-icon"></i> High Electricity Bills</h3>
+        <i class="fas fa-chevron-down problem-toggle"></i>
+      </div>
+      <div class="problem-content">
+        <p>Our hydroelectric solutions can reduce your monthly electricity expenses by up to 40% by generating power from flowing water sources. We use efficient micro-turbines that can work with low-head water flows, making them suitable for small streams or even household water systems.</p>
+      </div>
+    </div>
+    <div class="problem-card">
+      <div class="problem-header">
+        <h3><i class="fas fa-power-off info-icon"></i> Power Outages</h3>
+        <i class="fas fa-chevron-down problem-toggle"></i>
+      </div>
+      <div class="problem-content">
+        <p>Our decentralized energy systems include battery storage that automatically kicks in during grid failures. Unlike diesel generators, our systems provide silent, emission-free backup power that can keep essential appliances running for days.</p>
+      </div>
+    </div>
+    <div class="problem-card">
+      <div class="problem-header">
+        <h3><i class="fas fa-smog info-icon"></i> Fossil Fuel Pollution</h3>
+        <i class="fas fa-chevron-down problem-toggle"></i>
+      </div>
+      <div class="problem-content">
+        <p>Each kilowatt-hour generated by our systems prevents approximately 0.5 kg of CO2 emissions compared to coal-fired power plants. Our monitoring systems also help users visualize their environmental impact in real-time.</p>
+      </div>
+    </div>
+    <div class="problem-card">
+      <div class="problem-header">
+        <h3><i class="fas fa-lightbulb info-icon"></i> Energy Illiteracy</h3>
+        <i class="fas fa-chevron-down problem-toggle"></i>
+      </div>
+      <div class="problem-content">
+        <p>Through our interactive dashboards and educational programs, we teach users about energy conservation, power generation, and sustainable living. Our systems provide real-time feedback that helps people understand their energy consumption patterns.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <h2>How It Works</h2>
+    <div class="info-list">
+      <div class="info-card">
+        <h3><i class="fas fa-tint info-icon"></i> 1. Kinetic Energy Capture</h3>
+        <p>Movement from water is converted to mechanical energy via turbines or piezo materials.</p>
+      </div>
+      <div class="info-card">
+        <h3><i class="fas fa-cog info-icon"></i> 2. Mechanical to Electrical</h3>
+        <p>The rotor in a generator spins, creating electromagnetic induction to produce electricity.</p>
+      </div>
+      <div class="info-card">
+        <h3><i class="fas fa-bolt info-icon"></i> 3. Power Conditioning</h3>
+        <p>The raw electricity is converted to usable voltage and current for devices.</p>
+      </div>
+      <div class="info-card">
+        <h3><i class="fas fa-battery-full info-icon"></i> 4. Storage or Use</h3>
+        <p>The clean energy powers devices or is stored in batteries for later use.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tips">
+    <h2>Electricity Conservation Tips</h2>
+    <div class="carousel">
+      <button class="carousel-arrow left">&lt;</button>
+      <div class="carousel-container">
+        <div class="carousel-card info-card">
+          <h3><i class="fas fa-lightbulb info-icon"></i> Lighting</h3>
+          <p>Use LED bulbs—they consume 75% less energy and last significantly longer than incandescent ones. Consider motion sensors or timers for outdoor lighting to further reduce unnecessary usage.</p>
+        </div>
+        <div class="carousel-card info-card">
+          <h3><i class="fas fa-thermometer-half info-icon"></i> Temperature Control</h3>
+          <p>Adjust thermostats wisely to save up to 10% on heating or cooling costs. Each degree adjustment can save about 1% on your energy bill. Use programmable thermostats to automatically adjust when you're away.</p>
+        </div>
+        <div class="carousel-card info-card">
+          <h3><i class="fas fa-plug info-icon"></i> Standby Power</h3>
+          <p>Unplug devices or use smart power strips to avoid phantom energy consumption. Many electronics consume power even when "off" - this standby power can account for 5-10% of residential electricity use.</p>
+        </div>
+      </div>
+      <button class="carousel-arrow right">&gt;</button>
+      <div class="carousel-nav">
+        <div class="carousel-dot active"></div>
+        <div class="carousel-dot"></div>
+        <div class="carousel-dot"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <h2>Contact Us</h2>
+    <p style="text-align:center; margin-bottom: 1rem;">For questions or feedback, please click the link below.</p>
+    <div style="display:flex; justify-content:center;">
+      <p style="text-align: center;">
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSdZQMjlQBJ_w_JNvutCU3yXwBGPN4SPJ4yav3hKlFEgxFlLHA/viewform?fbclid=IwY2xjawMGF6NleHRuA2FlbQIxMQABHuOzvffPGV0q8AR8qYFzsjea11-mCw7JARsd_9PpofaOkisV02UygReTI_YG_aem_BQaVd_N0SrAMUr8VDsa8sw" target="_blank" style="background: var(--primary); color: white; padding: 0.75rem 1.5rem; border-radius: 6px; text-decoration: none; font-weight: bold;">
+    Fill out our Google Form
+  </a>
+</p>
+    </div>
+  </section>
+<section class="section" id="contact">
+    <div class="contact-container">
+      <div class="contact-info">
+        <h3><i class="fas fa-envelope"></i> Email</h3>
+        <p>flowtopowerr@gmail.com</p>
+        
+        <h3><i class="fas fa-phone"></i> Phone</h3>
+        <p>+63 999 453 9999</p>
+        
+        <h3><i class="fas fa-map-marker-alt"></i> Address</h3>
+        <p>Mabini st., Saint Paul University Philippines, Tuguegarao City</p>
+      </div>
+  </section>
+
+  <style>
+    #contact {
+      background: var(--light-darker-bg);
+    }
+    
+    .contact-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    .contact-info h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--primary);
+      margin: 1.5rem 0 0.5rem;
+    }
+    
+    .contact-form {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    
+    .submit-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+    
+    .submit-btn:hover {
+      background: #2980b9;
+    }
+    
+    @media (max-width: 768px) {
+      .contact-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+   <footer>
+        <div class="copyright">
+            <div class="footer-content">
+                <div class="footer-column">
+                  <section class="hero" id="ftp">
+                    <h3><a href="#ftp" style="text-decoration: underline; color: white;">Flow To Power</a></h3></section>
+                    <p>Innovative solutions for clean energy generation and electricity education.</p>
+                    <div class="social-links">
+                        <a href="https://facebook.com/" target="_blank"><i class="fab fa-facebook-f fa-facebook-f"></i></a>
+                        <a href="https://twitter.com/" target="_blank"><i class="fab fa-twitter"></i></a>
+                        <a href="https://instagram.com/" target="_blank"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            <div class="copyright">
+                <p>&copy; 2023 Flow to Power. All rights reserved.</p>
+            </div>
+        </div>
+        </div>
+  </footer>
+
+  <script>
+    function fetchSensorData() {
+      fetch('/data')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('voltage').textContent = data.voltage;
+          document.getElementById('current').textContent = data.current;
+          document.getElementById('power').textContent = data.power;
+        });
+    }
+    setInterval(fetchSensorData, 1000);
+    fetchSensorData();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const kinetic = document.getElementById('kinetic-input');
+      const efficiency = document.getElementById('efficiency');
+      const simPower = document.getElementById('sim-power');
+      const simVoltage = document.getElementById('sim-voltage');
+      const simCurrent = document.getElementById('sim-current');
+
+      if (kinetic && efficiency && simPower && simVoltage && simCurrent) {
+        function updateSimulatedData() {
+          let k = parseInt(kinetic.value);
+          let e = parseInt(efficiency.value);
+          let power = Math.round(k * e * 0.06);
+          let voltage = Math.round(10 + k / 10);
+          let current = (power / voltage).toFixed(2);
+          simPower.textContent = power;
+          simVoltage.textContent = voltage;
+          simCurrent.textContent = current;
+        }
+
+        kinetic.addEventListener('input', updateSimulatedData);
+        efficiency.addEventListener('input', updateSimulatedData);
+        updateSimulatedData();
+      }
+
+      // Problems section toggle functionality
+      const problemCards = document.querySelectorAll('.problem-card');
+      problemCards.forEach(card => {
+        card.addEventListener('click', () => {
+          card.classList.toggle('active');
+        });
+      });
+
+      // Carousel functionality
+      const carousel = document.querySelector('.carousel');
+      const container = carousel.querySelector('.carousel-container');
+      const cards = carousel.querySelectorAll('.carousel-card');
+      const dots = carousel.querySelectorAll('.carousel-dot');
+      const leftArrow = carousel.querySelector('.carousel-arrow.left');
+      const rightArrow = carousel.querySelector('.carousel-arrow.right');
+      
+      let currentIndex = 0;
+      const cardCount = cards.length;
+      
+      function updateCarousel() {
+        container.style.transform = `translateX(-${currentIndex * 100}%)`;
+        
+        // Update dots
+        dots.forEach((dot, index) => {
+          dot.classList.toggle('active', index === currentIndex);
+        });
+      }
+      
+      leftArrow.addEventListener('click', () => {
+        currentIndex = (currentIndex - 1 + cardCount) % cardCount;
+        updateCarousel();
+      });
+      
+      rightArrow.addEventListener('click', () => {
+        currentIndex = (currentIndex + 1) % cardCount;
+        updateCarousel();
+      });
+      
+      // Dot navigation
+      dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+          currentIndex = index;
+          updateCarousel();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
